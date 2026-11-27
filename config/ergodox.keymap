@@ -98,13 +98,20 @@
             bindings = <&mo>, <&kp>;
         };
 
+        // 0-cell macro wrapper for &bt BT_CLR (since &bt has #binding-cells = <2>)
+        bt_clr_macro: bt_clr_macro {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&bt BT_CLR>;
+        };
+
         // Hold-protected BT_CLR (1000ms hold, tap does nothing)
         bt_clr_hold: bt_clr_hold {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "tap-preferred";
             tapping-term-ms = <1000>;
-            bindings = <&bt>, <&none>;
+            bindings = <&bt_clr_macro>, <&none>;
         };
     };
 
@@ -385,7 +392,7 @@
         layer_13 {
             display-name = "SYM2";
             bindings = <
-            &out OUT_TOG    &bt BT_SEL 0    &bt BT_SEL 1    &bt BT_SEL 2    &bt BT_SEL 3    &bt BT_SEL 4    &bt_clr_hold BT_CLR 0 &bt_clr_hold BT_CLR 0 &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4 &kp BSPC        
+            &out OUT_TOG    &bt BT_SEL 0    &bt BT_SEL 1    &bt BT_SEL 2    &bt BT_SEL 3    &bt BT_SEL 4    &bt_clr_hold 0 0 &bt_clr_hold 0 0 &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4 &kp BSPC        
             &trans          &kp TILDE       &kp LBRC        &kp RBRC        &kp DQT         &kp PLUS        &kp PG_UP         &trans          &trans          &trans          &trans          &trans          &trans          &trans          
             &trans          &kp LEFT        &kp LT          &kp GT          &kp AMPS        &kp COLON       &kp PG_DN         &trans          &trans          &kp RGUI        &kp RCTRL       &kp RSHFT       &kp RALT        &kp RSHFT       
             &trans          &kp QMARK       &kp CARET       &kp PRCNT       &kp PIPE        &kp ASTRK                         &trans          &tog 5          &tog 7          &tog 6          &trans          &trans          
