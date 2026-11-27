@@ -120,12 +120,15 @@ ZMK_SUBSCRIPTION(widget_lock_status, zmk_caps_word_state_changed);
 int zmk_widget_lock_status_init(struct zmk_widget_lock_status *widget, lv_obj_t *parent) {
     widget->obj = lv_obj_create(parent);
     lv_obj_clear_flag(widget->obj, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_set_size(widget->obj, 52, 22);
+    lv_obj_set_size(widget->obj, 62, 24);
     lv_obj_set_style_radius(widget->obj, 4, 0);
     lv_obj_set_style_pad_all(widget->obj, 0, 0);
     lv_obj_set_style_border_width(widget->obj, 1, 0);
 
     widget->label = lv_label_create(widget->obj);
+#if IS_ENABLED(CONFIG_LV_FONT_MONTSERRAT_14)
+    lv_obj_set_style_text_font(widget->label, &lv_font_montserrat_14, 0);
+#endif
     lv_obj_center(widget->label);
 
     sys_slist_append(&widgets, &widget->node);

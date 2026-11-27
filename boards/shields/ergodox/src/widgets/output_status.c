@@ -98,9 +98,12 @@ int zmk_widget_output_status_init(struct zmk_widget_output_status *widget, lv_ob
     lv_obj_set_style_bg_opa(widget->obj, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(widget->obj, 0, 0);
     lv_obj_set_style_pad_all(widget->obj, 0, 0);
-    lv_obj_set_size(widget->obj, 140, 22);
+    lv_obj_set_size(widget->obj, 165, 24);
 
     widget->label = lv_label_create(widget->obj);
+#if IS_ENABLED(CONFIG_LV_FONT_MONTSERRAT_16)
+    lv_obj_set_style_text_font(widget->label, &lv_font_montserrat_16, 0);
+#endif
     lv_obj_align(widget->label, LV_ALIGN_LEFT_MID, 0, 0);
 
     sys_slist_append(&widgets, &widget->node);

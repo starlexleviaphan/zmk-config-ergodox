@@ -24,18 +24,16 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 static uint8_t current_theme_id = 0;
 
-#define NUM_PERIPHERALS 3
+#define NUM_PERIPHERALS 2
 
 enum peripheral_role {
     ROLE_UNKNOWN = 0,
     ROLE_LEFT,
     ROLE_RIGHT,
-    ROLE_TOUCHPAD,
 };
 
 #define COL_LEFT 0
 #define COL_RIGHT 1
-#define COL_TOUCHPAD 2
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 
@@ -52,13 +50,13 @@ struct battery_column {
 
 static struct battery_column battery_objects[NUM_PERIPHERALS];
 
-#define BAR_WIDTH 54
-#define BAR_HEIGHT 6
+#define BAR_WIDTH 92
+#define BAR_HEIGHT 8
 static lv_color_t battery_image_buffer[NUM_PERIPHERALS][BAR_WIDTH * BAR_HEIGHT];
 
-static int8_t last_battery_levels[NUM_PERIPHERALS] = {-1, -1, -1};
-static int source_to_col[NUM_PERIPHERALS] = {COL_LEFT, COL_RIGHT, COL_TOUCHPAD};
-static enum peripheral_role source_roles[NUM_PERIPHERALS] = {ROLE_UNKNOWN, ROLE_UNKNOWN, ROLE_UNKNOWN};
+static int8_t last_battery_levels[NUM_PERIPHERALS] = {-1, -1};
+static int source_to_col[NUM_PERIPHERALS] = {COL_LEFT, COL_RIGHT};
+static enum peripheral_role source_roles[NUM_PERIPHERALS] = {ROLE_UNKNOWN, ROLE_UNKNOWN};
 
 static inline bool is_right_key(uint32_t pos) {
     if (pos >= 76) return false;
@@ -100,14 +98,13 @@ static int role_settings_set(const char *name, size_t len, settings_read_cb read
         int rc = read_cb(cb_arg, loaded_roles, sizeof(loaded_roles));
         if (rc >= 0) {
             bool valid = true;
-            int left_cnt = 0, right_cnt = 0, tp_cnt = 0;
+            int left_cnt = 0, right_cnt = 0;
             for (int i = 0; i < NUM_PERIPHERALS; i++) {
                 if (loaded_roles[i] == ROLE_LEFT) left_cnt++;
                 else if (loaded_roles[i] == ROLE_RIGHT) right_cnt++;
-                else if (loaded_roles[i] == ROLE_TOUCHPAD) tp_cnt++;
                 else if (loaded_roles[i] != ROLE_UNKNOWN) valid = false;
             }
-            if (left_cnt > 1 || right_cnt > 1 || tp_cnt > 1) {
+            if (left_cnt > 1 || right_cnt > 1) {
                 valid = false;
             }
 
@@ -116,10 +113,9 @@ static int role_settings_set(const char *name, size_t len, settings_read_cb read
                     source_roles[i] = loaded_roles[i];
                     if (source_roles[i] == ROLE_LEFT) source_to_col[i] = COL_LEFT;
                     else if (source_roles[i] == ROLE_RIGHT) source_to_col[i] = COL_RIGHT;
-                    else if (source_roles[i] == ROLE_TOUCHPAD) source_to_col[i] = COL_TOUCHPAD;
                 }
-                LOG_INF("Loaded peripheral roles from settings: [%d, %d, %d]",
-                        source_roles[0], source_roles[1], source_roles[2]);
+                LOG_INF("Loaded peripheral roles from settings: [%d, %d]",
+                        source_roles[0], source_roles[1]);
                 update_display();
                 return 0;
             } else {
@@ -130,15 +126,15 @@ static int role_settings_set(const char *name, size_t len, settings_read_cb read
     return -ENOENT;
 }
 
-SETTINGS_STATIC_HANDLER_DEFINE(ergodox_roles_v2, "ergodox_roles_v2", NULL, role_settings_set, NULL, NULL);
+SETTINGS_STATIC_HANDLER_DEFINE(ergodox_roles_v3, "ergodox_roles_v3", NULL, role_settings_set, NULL, NULL);
 
 static void save_roles_to_settings(void) {
-    int err = settings_save_one("ergodox_roles_v2/source_roles", source_roles, sizeof(source_roles));
+    int err = settings_save_one("ergodox_roles_v3/source_roles", source_roles, sizeof(source_roles));
     if (err) {
         LOG_WRN("Failed to save peripheral roles to settings (err %d)", err);
     } else {
-        LOG_INF("Saved peripheral roles to settings: [%d, %d, %d]",
-                source_roles[0], source_roles[1], source_roles[2]);
+        LOG_INF("Saved peripheral roles to settings: [%d, %d]",
+                source_roles[0], source_roles[1]);
     }
 }
 #else
@@ -167,18 +163,18 @@ static void draw_battery(lv_obj_t *canvas, int8_t level) {
         /* Disconnected: subtle dashed outline */
         lv_color_t border_color = is_light ? lv_color_hex(0x94a3b8) : lv_color_hex(0x475569);
         rect_dsc.bg_color = border_color;
-        lv_canvas_draw_rect(canvas, 0, 0, 48, BAR_HEIGHT, &rect_dsc);
-        lv_canvas_draw_rect(canvas, 48, 1, 3, BAR_HEIGHT - 2, &rect_dsc);
+        lv_canvas_draw_rect(canvas, 0, 0, 86, BAR_HEIGHT, &rect_dsc);
+        lv_canvas_draw_rect(canvas, 86, 1, 3, BAR_HEIGHT - 2, &rect_dsc);
 
         /* Hollow interior */
         rect_dsc.bg_color = bg_color;
-        lv_canvas_draw_rect(canvas, 1, 1, 46, BAR_HEIGHT - 2, &rect_dsc);
+        lv_canvas_draw_rect(canvas, 1, 1, 84, BAR_HEIGHT - 2, &rect_dsc);
 
         /* Soften outer corners */
         lv_canvas_set_px(canvas, 0, 0, bg_color);
         lv_canvas_set_px(canvas, 0, BAR_HEIGHT - 1, bg_color);
-        lv_canvas_set_px(canvas, 47, 0, bg_color);
-        lv_canvas_set_px(canvas, 47, BAR_HEIGHT - 1, bg_color);
+        lv_canvas_set_px(canvas, 85, 0, bg_color);
+        lv_canvas_set_px(canvas, 85, BAR_HEIGHT - 1, bg_color);
         return;
     }
 
@@ -198,16 +194,16 @@ static void draw_battery(lv_obj_t *canvas, int8_t level) {
 
     /* Draw body & terminal nub */
     rect_dsc.bg_color = border_color;
-    lv_canvas_draw_rect(canvas, 0, 0, 48, BAR_HEIGHT, &rect_dsc);
-    lv_canvas_draw_rect(canvas, 48, 1, 3, BAR_HEIGHT - 2, &rect_dsc);
+    lv_canvas_draw_rect(canvas, 0, 0, 86, BAR_HEIGHT, &rect_dsc);
+    lv_canvas_draw_rect(canvas, 86, 1, 3, BAR_HEIGHT - 2, &rect_dsc);
 
     /* Uncharged background track */
     rect_dsc.bg_color = uncharged_color;
-    lv_canvas_draw_rect(canvas, 1, 1, 46, BAR_HEIGHT - 2, &rect_dsc);
+    lv_canvas_draw_rect(canvas, 1, 1, 84, BAR_HEIGHT - 2, &rect_dsc);
 
     /* Filled charge bar */
-    int filled_w = (level * 46) / 100;
-    if (filled_w > 46) filled_w = 46;
+    int filled_w = (level * 84) / 100;
+    if (filled_w > 84) filled_w = 84;
     if (filled_w > 0) {
         rect_dsc.bg_color = fill_color;
         lv_canvas_draw_rect(canvas, 1, 1, filled_w, BAR_HEIGHT - 2, &rect_dsc);
@@ -216,12 +212,12 @@ static void draw_battery(lv_obj_t *canvas, int8_t level) {
     /* Soften outer corners */
     lv_canvas_set_px(canvas, 0, 0, bg_color);
     lv_canvas_set_px(canvas, 0, BAR_HEIGHT - 1, bg_color);
-    lv_canvas_set_px(canvas, 47, 0, bg_color);
-    lv_canvas_set_px(canvas, 47, BAR_HEIGHT - 1, bg_color);
+    lv_canvas_set_px(canvas, 85, 0, bg_color);
+    lv_canvas_set_px(canvas, 85, BAR_HEIGHT - 1, bg_color);
 }
 
 static void update_display(void) {
-    const char *col_tags[NUM_PERIPHERALS] = {"L", "R", "TP"};
+    const char *col_tags[NUM_PERIPHERALS] = {"L", "R"};
     bool is_light = (current_theme_id >= 4);
 
     for (int col = 0; col < NUM_PERIPHERALS; col++) {
@@ -285,25 +281,14 @@ static void handle_key_press(uint8_t source, uint32_t position) {
     source_roles[source] = new_role;
     source_to_col[source] = (new_role == ROLE_RIGHT) ? COL_RIGHT : COL_LEFT;
 
-    /* Deduce the third peripheral if left and right are known */
-    int left_idx = -1, right_idx = -1, unk_idx = -1;
-    for (int i = 0; i < NUM_PERIPHERALS; i++) {
-        if (source_roles[i] == ROLE_LEFT) left_idx = i;
-        else if (source_roles[i] == ROLE_RIGHT) right_idx = i;
-        else unk_idx = i;
-    }
-
-    if (left_idx != -1 && right_idx != -1 && unk_idx != -1) {
-        source_roles[unk_idx] = ROLE_TOUCHPAD;
-        source_to_col[unk_idx] = COL_TOUCHPAD;
-        LOG_INF("Deduced touchpad at source %d", unk_idx);
-    }
+    /* Deduce the other half cleanly */
+    uint8_t other = 1 - source;
+    enum peripheral_role other_role = (new_role == ROLE_RIGHT) ? ROLE_LEFT : ROLE_RIGHT;
+    source_roles[other] = other_role;
+    source_to_col[other] = (other_role == ROLE_RIGHT) ? COL_RIGHT : COL_LEFT;
 
     update_display();
-
-    if (left_idx != -1 && right_idx != -1 && unk_idx != -1) {
-        save_roles_to_settings();
-    }
+    save_roles_to_settings();
 }
 
 static void set_battery_symbol(lv_obj_t *widget, struct battery_state state) {
@@ -383,7 +368,7 @@ int zmk_widget_dongle_battery_status_init(struct zmk_widget_dongle_battery_statu
     widget->obj = lv_obj_create(parent);
     lv_obj_set_size(widget->obj, 240, 34);
 
-    const int col_centers[NUM_PERIPHERALS] = {-80, 0, 80};
+    const int col_centers[NUM_PERIPHERALS] = {-62, 62};
 
     for (int col = 0; col < NUM_PERIPHERALS; col++) {
         lv_obj_t *image_canvas = lv_canvas_create(widget->obj);
@@ -392,8 +377,8 @@ int zmk_widget_dongle_battery_status_init(struct zmk_widget_dongle_battery_statu
         lv_canvas_set_buffer(image_canvas, battery_image_buffer[col], BAR_WIDTH, BAR_HEIGHT, LV_IMG_CF_TRUE_COLOR);
 
         lv_obj_align(image_canvas, LV_ALIGN_BOTTOM_MID, col_centers[col], -2);
-#if IS_ENABLED(CONFIG_LV_FONT_MONTSERRAT_12)
-        lv_obj_set_style_text_font(battery_label, &lv_font_montserrat_12, 0);
+#if IS_ENABLED(CONFIG_LV_FONT_MONTSERRAT_14)
+        lv_obj_set_style_text_font(battery_label, &lv_font_montserrat_14, 0);
 #endif
         lv_obj_align(battery_label, LV_ALIGN_TOP_MID, col_centers[col], 0);
 

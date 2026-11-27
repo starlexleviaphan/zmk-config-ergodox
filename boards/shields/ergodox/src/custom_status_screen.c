@@ -241,11 +241,11 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_set_style_pad_all(dashboard_root, 0, 0);
     lv_obj_clear_flag(dashboard_root, LV_OBJ_FLAG_SCROLLABLE);
 
-    /* 1. Header Card (268x28 px at x=6, y=6): Output Status (USB/BLE) + Lock Status ([CAPS]) */
+    /* 1. Header Card (268x32 px at x=6, y=4): Output Status (USB/BLE) + Lock Status ([CAPS]) */
     lv_obj_t *header_card = lv_obj_create(dashboard_root);
     apply_card_style(header_card);
-    lv_obj_set_size(header_card, 268, 28);
-    lv_obj_set_pos(header_card, 6, 6);
+    lv_obj_set_size(header_card, 268, 32);
+    lv_obj_set_pos(header_card, 6, 4);
 
 #if IS_ENABLED(CONFIG_DONGLE_SCREEN_OUTPUT_ACTIVE)
     zmk_widget_output_status_init(&output_status_widget, header_card);
@@ -275,7 +275,7 @@ lv_obj_t *zmk_display_status_screen(void) {
     apply_card_style(bongo_obj);
     bongo_card_obj = bongo_obj;
 
-    /* 5. Footer Card (268x58 px at x=6, y=176): Modifier Status + 3-Channel Battery Monitor */
+    /* 5. Footer Card (268x58 px at x=6, y=176): Modifier Status + 2-Channel Battery Monitor */
     lv_obj_t *footer_card = lv_obj_create(dashboard_root);
     apply_card_style(footer_card);
     lv_obj_set_size(footer_card, 268, 58);

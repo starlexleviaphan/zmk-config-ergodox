@@ -50,7 +50,6 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #define POS_D           31
 #define POS_SPACE_L     68
 #define POS_ENTER_R     71
-#define POS_SPACE_R     72
 
 /* Controller State */
 static enum screen_state current_screen_state = SCREEN_STATE_DASHBOARD;
@@ -670,7 +669,7 @@ int menu_position_state_changed_listener(const zmk_event_t *eh) {
         } else if (ev->position == POS_D) {
             menu_controller_handle_nav(MENU_NAV_INC);
         } else if (ev->position == POS_ENTER_R ||
-                   ev->position == POS_SPACE_L || ev->position == POS_SPACE_R) {
+                   ev->position == POS_SPACE_L) {
             menu_controller_handle_nav(MENU_NAV_SELECT);
         } else if (ev->position == POS_ESC) {
             menu_controller_handle_nav(MENU_NAV_EXIT);

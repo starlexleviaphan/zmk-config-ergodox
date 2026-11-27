@@ -68,7 +68,7 @@ static void set_wpm_gauge_state(struct zmk_widget_wpm_gauge *widget, struct wpm_
     lv_obj_set_style_arc_color(widget->arc, track_col, LV_PART_MAIN);
 
     /* Update dynamic text readout & glow */
-    lv_label_set_text_fmt(widget->label, "WPM: %u", (unsigned int)smooth_wpm);
+    lv_label_set_text_fmt(widget->label, "%u\nWPM", (unsigned int)smooth_wpm);
     lv_obj_set_style_text_color(widget->label, accent, 0);
 
     /* Container accent border */
@@ -127,13 +127,14 @@ int zmk_widget_wpm_gauge_init(struct zmk_widget_wpm_gauge *widget, lv_obj_t *par
     lv_obj_set_style_arc_width(widget->arc, 4, LV_PART_INDICATOR);
     lv_obj_align(widget->arc, LV_ALIGN_LEFT_MID, 8, 0);
 
-    /* WPM Text Readout with Montserrat 12 (compact, zero overlap) */
+    /* WPM Text Readout with Montserrat 16 (crisp, zero overlap) */
     widget->label = lv_label_create(widget->obj);
-#if IS_ENABLED(CONFIG_LV_FONT_MONTSERRAT_12)
-    lv_obj_set_style_text_font(widget->label, &lv_font_montserrat_12, 0);
+#if IS_ENABLED(CONFIG_LV_FONT_MONTSERRAT_16)
+    lv_obj_set_style_text_font(widget->label, &lv_font_montserrat_16, 0);
 #endif
+    lv_obj_set_style_text_align(widget->label, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(widget->label, LV_ALIGN_RIGHT_MID, -10, 0);
-    lv_label_set_text(widget->label, "WPM: 0");
+    lv_label_set_text(widget->label, "0\nWPM");
 
     widget->smooth_wpm = 0;
     sys_slist_append(&wpm_gauge_widgets, &widget->node);

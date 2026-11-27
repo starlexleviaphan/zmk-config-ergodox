@@ -141,6 +141,9 @@ int zmk_widget_layer_badge_init(struct zmk_widget_layer_badge *widget, lv_obj_t 
     lv_obj_set_style_border_width(widget->obj, 2, 0);
 
     widget->label = lv_label_create(widget->obj);
+#if IS_ENABLED(CONFIG_LV_FONT_MONTSERRAT_20)
+    lv_obj_set_style_text_font(widget->label, &lv_font_montserrat_20, 0);
+#endif
     lv_obj_center(widget->label);
     widget->desc_label = NULL;
 
