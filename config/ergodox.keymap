@@ -4,15 +4,17 @@
  * WORK-TYPE-GAME Layout for ErgoDox Wireless (100% Wireless, Dongle + 2 Peripherals)
  * ZMK Firmware configuration matching interactive layout-viewer 1:1.
  *
- * Generated with Positional Hold-Taps, Dynamic Macros (PR #2678), Mouse Keys,
+ * Generated with Positional Hold-Taps, Dynamic Macros (zbdm), Mouse Keys,
  * Sticky Layers, ZMK Studio Support (16 layers), and Wireless Dongle management.
  */
 
 #include <behaviors.dtsi>
+#include <behaviors/zbdm.dtsi>
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/outputs.h>
 #include <dt-bindings/zmk/mouse.h>
+#include <dt-bindings/zmk/zbdm.h>
 
 // Layer definitions
 #define WORK 0
@@ -86,14 +88,70 @@
             hold-trigger-on-release;
         };
 
-        // Dual-role Right Shift: Hold = Right Shift (&kp), Tap = Layer Switch (&to)
-        type_shift: type_shift {
+        // Layer-tap with auto-repeat on quick tap (used for BSPC on thumb cluster)
+        lt_rpt: layer_tap_repeat {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "tap-preferred";
             tapping-term-ms = <200>;
-            quick-tap-ms = <175>;
-            bindings = <&kp>, <&to>;
+            quick-tap-ms = <200>;
+            bindings = <&mo>, <&kp>;
+        };
+
+        // Hold-protected BT_CLR (1000ms hold, tap does nothing)
+        bt_clr_hold: bt_clr_hold {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <1000>;
+            bindings = <&bt>, <&none>;
+        };
+    };
+
+    combos {
+        compatible = "zmk,combos";
+
+        // LShift + RShift: toggle WORK (0) <-> TYPE (3)
+        combo_work_to_type {
+            timeout-ms = <50>;
+            key-positions = <28 41>;
+            layers = <0>;
+            bindings = <&to 3>;
+        };
+
+        combo_type_to_work {
+            timeout-ms = <50>;
+            key-positions = <28 41>;
+            layers = <3>;
+            bindings = <&to 0>;
+        };
+
+        // Minimal Cyrillic combos (3 total)
+        // Q + W -> Ё (GRAVE)
+        combo_cyr_yo {
+            timeout-ms = <30>;
+            require-prior-idle-ms = <120>;
+            key-positions = <15 16>;
+            layers = <0 3>;
+            bindings = <&kp GRAVE>;
+        };
+
+        // U + I -> Ґ (BSLH)
+        combo_cyr_g {
+            timeout-ms = <30>;
+            require-prior-idle-ms = <120>;
+            key-positions = <23 24>;
+            layers = <0 3>;
+            bindings = <&kp BSLH>;
+        };
+
+        // M + COMMA -> Ъ / Ї (RBKT)
+        combo_cyr_hard {
+            timeout-ms = <30>;
+            require-prior-idle-ms = <120>;
+            key-positions = <49 50>;
+            layers = <0 3>;
+            bindings = <&kp RBKT>;
         };
     };
 
@@ -106,13 +164,13 @@
         layer_0 {
             display-name = "WORK";
             bindings = <
-            &kp GRAVE       &kp N1          &kp N2          &kp N3          &kp N4          &kp N5          &kp LBKT          &kp RBKT        &kp N6          &kp N7          &kp N8          &kp N9          &kp N0          &kp EQUAL       
+            &kp GRAVE       &kp ESC         &kp N1          &kp N2          &kp N3          &kp N4          &kp N5            &kp N6          &kp N7          &kp N8          &kp N9          &kp N0          &kp MINUS       &kp EQUAL       
             &kp RET         &kp Q           &kp W           &kp E           &kp R           &kp T           &mt PG_UP UP      &kp HOME        &kp Y           &kp U           &kp I           &kp O           &kp P           &kp BSLH        
-            &kp MINUS       &hml LALT A     &hml LSHFT S    &hml LCTRL D    &hml_gui LGUI F &kp G           &mt PG_DN DOWN    &kp END         &kp H           &hmr_gui RGUI J &hmr RCTRL K    &hmr RSHFT L    &hmr RALT SEMI  &kp SQT         
-            &mt LSHFT CLCK  &kp Z           &kp X           &kp C           &kp V           &kp B                             &kp N           &kp M           &kp COMMA       &kp DOT         &kp FSLH        &type_shift RSHFT 3
-            &mt LCTRL K_APP &mt LALT INS    &none           &none           &lt 6 DEL                                         &lt 13 ESC      &none           &none           &mt RALT PAUSE_BREAK&mt RCTRL PSCRN 
+            &kp LSHFT       &hml LALT A     &hml LSHFT S    &hml LCTRL D    &hml_gui LGUI F &kp G           &mt PG_DN DOWN    &kp END         &kp H           &hmr_gui RGUI J &hmr RCTRL K    &hmr RSHFT L    &hmr RALT SEMI  &kp RSHFT       
+            &kp LBKT        &kp Z           &kp X           &kp C           &kp V           &kp B                             &kp N           &kp M           &kp COMMA       &kp DOT         &kp FSLH        &kp SQT         
+            &mt LCTRL K_APP &mt LALT INS    &zbdm ZBDM_PLAY 1 &zbdm ZBDM_PLAY 0 &lt 6 DEL                                     &lt 13 ESC      &zbdm ZBDM_TOGGLE 0 &zbdm ZBDM_TOGGLE 1 &mt RALT PAUSE_BREAK &mt RCTRL PSCRN 
                                                           &tog 8          &sl 1             &kp LEFT        &kp RIGHT       
-                                                &lt 5 SPACE     &lt 7 BSPC      &sl 11            &lt 11 RET      &lt 4 SPACE     &tog 10         
+                                                &lt 5 SPACE     &lt 7 TAB       &sl 11            &lt 11 RET      &lt_rpt 4 BSPC  &tog 10         
                                                                     &kp TAB           &kp TAB         
             >;
         };
@@ -125,8 +183,8 @@
             bindings = <
             &kp EQUAL       &kp N0          &kp N9          &kp N8          &kp N7          &kp N6          &kp RBKT          &trans          &trans          &trans          &trans          &trans          &trans          &trans          
             &kp BSLH        &kp P           &kp O           &kp I           &kp U           &kp Y           &kp HOME          &trans          &trans          &trans          &trans          &trans          &trans          &trans          
-            &kp SQT         &kp SEMI        &kp L           &kp K           &kp J           &kp H           &kp END           &trans          &trans          &trans          &trans          &trans          &trans          &trans          
-            &kp RSHFT       &kp FSLH        &kp DOT         &kp COMMA       &kp M           &kp N                             &trans          &trans          &trans          &trans          &trans          &trans          
+            &kp RSHFT       &kp SEMI        &kp L           &kp K           &kp J           &kp H           &kp END           &trans          &trans          &trans          &trans          &trans          &trans          &trans          
+            &kp SQT         &kp FSLH        &kp DOT         &kp COMMA       &kp M           &kp N                             &trans          &trans          &trans          &trans          &trans          &trans          
             &trans          &trans          &none           &none           &trans                                            &trans          &none           &none           &trans          &trans          
                                                           &to 0           &trans            &trans          &trans          
                                                 &kp SPACE       &kp RET         &sl 2             &trans          &trans          &trans          
@@ -142,11 +200,11 @@
             bindings = <
             &kp BSLH        &kp X           &kp Q           &kp SQT         &kp GRAVE       &kp LBKT        &kp RBKT          &trans          &trans          &trans          &trans          &trans          &trans          &trans          
             &kp KP_ENTER    &kp KP_MINUS    &kp KP_N7       &kp KP_N8       &kp KP_N9       &kp KP_PLUS     &trans            &trans          &trans          &trans          &trans          &trans          &trans          &trans          
-            &kp SEMI        &mt KP_EQUAL EQUAL&kp KP_N4       &kp KP_N5       &kp KP_N6       &kp COLON       &trans            &trans          &trans          &trans          &trans          &trans          &trans          &trans          
-            &mt LSHFT LNLCK &kp KP_DIVIDE   &kp KP_N1       &kp KP_N2       &kp KP_N3       &kp KP_MULTIPLY                   &trans          &trans          &trans          &trans          &trans          &kp RSHFT       
+            &kp LSHFT       &mt KP_EQUAL EQUAL&kp KP_N4       &kp KP_N5       &kp KP_N6       &kp COLON       &trans            &trans          &trans          &trans          &trans          &trans          &trans          &kp RSHFT       
+            &kp SEMI        &kp KP_DIVIDE   &kp KP_N1       &kp KP_N2       &kp KP_N3       &kp KP_MULTIPLY                   &trans          &trans          &trans          &trans          &trans          &trans          
             &kp RCTRL       &sk RSHFT       &kp KP_DOT      &kp KP_COMMA    &kp KP_N0                                         &trans          &none           &none           &trans          &trans          
                                                           &to 0           &tog 2            &trans          &trans          
-                                                &trans          &lt 7 BSPC      &trans            &trans          &trans          &trans          
+                                                &trans          &lt 7 TAB       &trans            &trans          &trans          &trans          
                                                                     &trans            &trans          
             >;
         };
@@ -157,13 +215,13 @@
         layer_3 {
             display-name = "TYPE";
             bindings = <
-            &kp GRAVE       &kp N1          &kp N2          &kp N3          &kp N4          &kp N5          &kp LBKT          &kp RBKT        &kp N6          &kp N7          &kp N8          &kp N9          &kp N0          &kp EQUAL       
+            &kp GRAVE       &kp ESC         &kp N1          &kp N2          &kp N3          &kp N4          &kp N5            &kp N6          &kp N7          &kp N8          &kp N9          &kp N0          &kp MINUS       &kp EQUAL       
             &kp RET         &kp Q           &kp W           &kp E           &kp R           &kp T           &mt PG_UP UP      &kp HOME        &kp Y           &kp U           &kp I           &kp O           &kp P           &kp BSLH        
-            &kp MINUS       &kp A           &kp S           &kp D           &kp F           &kp G           &mt PG_DN DOWN    &kp END         &kp H           &kp J           &kp K           &kp L           &kp SEMI        &kp SQT         
-            &mt LSHFT CLCK  &kp Z           &kp X           &kp C           &kp V           &kp B                             &kp N           &kp M           &kp COMMA       &kp DOT         &kp FSLH        &type_shift RSHFT 0
-            &mt LCTRL K_APP &mt LALT INS    &none           &none           &lt 6 DEL                                         &lt 13 ESC      &none           &none           &mt RALT PAUSE_BREAK&mt RCTRL PSCRN 
+            &kp LSHFT       &kp A           &kp S           &kp D           &kp F           &kp G           &mt PG_DN DOWN    &kp END         &kp H           &kp J           &kp K           &kp L           &kp SEMI        &kp RSHFT       
+            &kp LBKT        &kp Z           &kp X           &kp C           &kp V           &kp B                             &kp N           &kp M           &kp COMMA       &kp DOT         &kp FSLH        &kp SQT         
+            &kp LCTRL       &kp LALT        &zbdm ZBDM_PLAY 1 &zbdm ZBDM_PLAY 0 &lt 6 DEL                                     &lt 13 ESC      &zbdm ZBDM_TOGGLE 0 &zbdm ZBDM_TOGGLE 1 &kp RALT        &kp LGUI        
                                                           &tog 8          &sl 1             &kp LEFT        &kp RIGHT       
-                                                &lt 5 SPACE     &lt 7 BSPC      &sl 11            &lt 11 RET      &lt 4 SPACE     &tog 10         
+                                                &lt 5 SPACE     &lt 7 TAB       &sl 11            &lt 11 RET      &lt_rpt 4 BSPC  &tog 10         
                                                                     &kp TAB           &kp TAB         
             >;
         };
@@ -176,8 +234,8 @@
             bindings = <
             &kp ESC         &kp LC(N1)      &kp LC(N2)      &kp LC(N3)      &trans          &trans          &trans            &trans          &trans          &trans          &trans          &trans          &trans          &trans          
             &trans          &kp GRAVE       &kp LBKT        &kp RBKT        &kp SQT         &kp EQUAL       &kp PG_UP         &trans          &trans          &kp LC(N1)      &kp LC(N2)      &kp LC(N3)      &trans          &trans          
-            &kp MINUS       &kp LEFT        &kp LPAR        &kp RPAR        &kp EXCL        &kp SEMI        &kp PG_DN         &trans          &trans          &kp RGUI        &kp RCTRL       &kp RSHFT       &kp RALT        &trans          
-            &trans          &kp BSLH        &kp HASH        &kp AT          &kp FSLH        &kp DLLR                          &trans          &trans          &trans          &trans          &trans          &kp RSHFT       
+            &trans          &kp LEFT        &kp LPAR        &kp RPAR        &kp EXCL        &kp SEMI        &kp PG_DN         &trans          &trans          &kp RGUI        &kp RCTRL       &kp RSHFT       &kp RALT        &kp RSHFT       
+            &kp MINUS       &kp BSLH        &kp HASH        &kp AT          &kp FSLH        &kp DLLR                          &trans          &trans          &trans          &trans          &trans          &trans          
             &trans          &trans          &none           &none           &trans                                            &trans          &none           &none           &trans          &trans          
                                                           &to 0           &kp UP            &trans          &trans          
                                                 &kp UNDER       &trans          &kp DOWN          &trans          &trans          &trans          
@@ -193,8 +251,8 @@
             bindings = <
             &kp ESC         &kp BSPC        &kp HOME        &kp UP          &kp END         &kp PG_UP       &trans            &trans          &kp LBKT        &kp GRAVE       &kp SQT         &kp Q           &kp X           &kp BSPC        
             &trans          &kp DEL         &kp LEFT        &kp DOWN        &kp RIGHT       &kp PG_DN       &kp PG_UP         &trans          &kp PLUS        &kp N7          &kp N8          &kp N9          &kp MINUS       &kp BSLH        
-            &trans          &kp LALT        &kp LSHFT       &kp LCTRL       &kp LGUI        &tog 5          &kp PG_DN         &trans          &kp COLON       &kp N4          &kp N5          &kp N6          &kp EQUAL       &kp SEMI        
-            &trans          &kp Z           &kp X           &kp C           &kp V           &kp TAB                           &kp ASTRK       &kp N1          &kp N2          &kp N3          &kp FSLH        &kp RSHFT       
+            &trans          &kp LALT        &kp LSHFT       &kp LCTRL       &kp LGUI        &tog 5          &kp PG_DN         &trans          &kp COLON       &kp N4          &kp N5          &kp N6          &kp EQUAL       &kp RSHFT       
+            &trans          &kp Z           &kp X           &kp C           &kp V           &kp TAB                           &kp ASTRK       &kp N1          &kp N2          &kp N3          &kp FSLH        &kp SEMI        
             &trans          &trans          &none           &none           &trans                                            &kp N0          &kp COMMA       &kp DOT         &sk RSHFT       &sk RSHFT       
                                                           &to 0           &kp UP            &trans          &trans          
                                                 &trans          &trans          &kp DOWN          &trans          &trans          &trans          
@@ -210,8 +268,8 @@
             bindings = <
             &kp ESC         &kp F21         &trans          &trans          &trans          &trans          &trans            &trans          &trans          &trans          &trans          &trans          &trans          &kp BSPC        
             &trans          &mkp MB4        &mkp MCLK       &mkp RCLK       &mkp LCLK       &trans          &kp PG_UP         &trans          &msc SCRL_UP    &msc SCRL_LEFT  &mmv MOVE_UP    &msc SCRL_RIGHT &kp C_VOL_DN    &kp C_VOL_UP    
-            &mkp MB5        &kp LALT        &kp LSHFT       &kp LCTRL       &kp LGUI        &tog 6          &kp PG_DN         &trans          &msc SCRL_DOWN  &mmv MOVE_LEFT  &mmv MOVE_DOWN  &mmv MOVE_RIGHT &kp C_STOP      &kp C_MUTE      
-            &trans          &kp Z           &kp X           &kp C           &kp V           &trans                            &kp C_PREV      &kp C_RW        &kp C_PP        &kp C_FF        &kp C_NEXT      &kp RSHFT       
+            &trans          &kp LALT        &kp LSHFT       &kp LCTRL       &kp LGUI        &tog 6          &kp PG_DN         &trans          &msc SCRL_DOWN  &mmv MOVE_LEFT  &mmv MOVE_DOWN  &mmv MOVE_RIGHT &kp C_STOP      &kp RSHFT       
+            &mkp MB5        &kp Z           &kp X           &kp C           &kp V           &trans                            &kp C_PREV      &kp C_RW        &kp C_PP        &kp C_FF        &kp C_NEXT      &kp C_MUTE      
             &trans          &trans          &none           &none           &trans                                            &mkp LCLK       &mkp RCLK       &mkp MCLK       &mkp MB4        &mkp MB5        
                                                           &to 0           &kp UP            &trans          &trans          
                                                 &trans          &trans          &kp DOWN          &trans          &trans          &trans          
@@ -227,8 +285,8 @@
             bindings = <
             &kp ESC         &trans          &trans          &trans          &trans          &trans          &trans            &trans          &trans          &trans          &trans          &trans          &trans          &kp BSPC        
             &trans          &kp K           &kp U           &kp I           &kp B           &trans          &kp PG_UP         &trans          &kp PG_UP       &kp HOME        &kp UP          &kp END         &kp MINUS       &trans          
-            &trans          &kp LALT        &kp LSHFT       &kp LCTRL       &kp LGUI        &tog 7          &kp PG_DN         &trans          &kp PG_DN       &kp LEFT        &kp DOWN        &kp RIGHT       &kp DEL         &trans          
-            &trans          &kp Z           &kp X           &kp C           &kp V           &kp K_APP                         &kp TAB         &kp LGUI        &kp COMMA       &kp DOT         &kp FSLH        &mt RSHFT SLCK  
+            &trans          &kp LALT        &kp LSHFT       &kp LCTRL       &kp LGUI        &tog 7          &kp PG_DN         &trans          &kp PG_DN       &kp LEFT        &kp DOWN        &kp RIGHT       &kp DEL         &kp RSHFT       
+            &trans          &kp Z           &kp X           &kp C           &kp V           &kp K_APP                         &kp TAB         &kp LGUI        &kp COMMA       &kp DOT         &kp FSLH        &kp SLCK        
             &trans          &trans          &none           &none           &trans                                            &trans          &kp LPAR        &kp RPAR        &trans          &trans          
                                                           &to 0           &kp UP            &trans          &trans          
                                                 &trans          &trans          &kp DOWN          &trans          &trans          &trans          
@@ -278,8 +336,8 @@
             bindings = <
             &trans          &trans          &trans          &trans          &trans          &trans          &trans            &trans          &kp LBKT        &kp GRAVE       &kp SQT         &kp Q           &kp X           &kp BSPC        
             &trans          &trans          &trans          &trans          &trans          &trans          &trans            &trans          &kp KP_PLUS     &kp KP_N7       &kp KP_N8       &kp KP_N9       &kp KP_MINUS    &kp BSLH        
-            &trans          &trans          &trans          &trans          &trans          &trans          &trans            &trans          &kp COLON       &kp KP_N4       &kp KP_N5       &kp KP_N6       &kp KP_EQUAL    &kp SEMI        
-            &trans          &trans          &trans          &trans          &trans          &trans                            &kp KP_MULTIPLY &kp KP_N1       &kp KP_N2       &kp KP_N3       &kp KP_DIVIDE   &mt RSHFT LNLCK 
+            &trans          &trans          &trans          &trans          &trans          &trans          &trans            &trans          &kp COLON       &kp KP_N4       &kp KP_N5       &kp KP_N6       &kp KP_EQUAL    &kp RSHFT       
+            &trans          &trans          &trans          &trans          &trans          &trans                            &kp KP_MULTIPLY &kp KP_N1       &kp KP_N2       &kp KP_N3       &kp KP_DIVIDE   &kp LNLCK       
             &trans          &trans          &none           &none           &trans                                            &kp KP_N0       &kp KP_COMMA    &kp KP_DOT      &sk RSHFT       &kp RCTRL       
                                                           &to 0           &none             &trans          &trans          
                                                 &trans          &trans          &trans            &kp KP_ENTER    &trans          &trans          
@@ -295,8 +353,8 @@
             bindings = <
             &kp ESC         &trans          &kp F10         &kp F11         &kp F12         &trans          &trans            &trans          &trans          &trans          &trans          &trans          &trans          &kp BSPC        
             &kp RET         &trans          &kp F7          &kp F8          &kp F9          &kp INS         &trans            &trans          &trans          &trans          &trans          &trans          &trans          &trans          
-            &tog 11         &trans          &kp F4          &kp F5          &kp F6          &kp PSCRN       &trans            &trans          &trans          &kp RGUI        &kp RCTRL       &kp RSHFT       &kp RALT        &trans          
-            &kp LSHFT       &trans          &kp F1          &kp F2          &kp F3          &kp PAUSE_BREAK                   &trans          &trans          &trans          &trans          &trans          &kp RSHFT       
+            &kp LSHFT       &trans          &kp F4          &kp F5          &kp F6          &kp PSCRN       &trans            &trans          &trans          &kp RGUI        &kp RCTRL       &kp RSHFT       &kp RALT        &kp RSHFT       
+            &tog 11         &trans          &kp F1          &kp F2          &kp F3          &kp PAUSE_BREAK                   &trans          &trans          &trans          &trans          &trans          &trans          
             &kp LCTRL       &kp LALT        &none           &none           &none                                             &trans          &none           &none           &trans          &trans          
                                                           &to 0           &sl 12            &trans          &trans          
                                                 &kp SPACE       &trans          &trans            &trans          &trans          &trans          
@@ -312,8 +370,8 @@
             bindings = <
             &kp ESC         &trans          &kp F22         &kp F23         &kp F24         &trans          &trans            &trans          &trans          &trans          &trans          &trans          &trans          &kp BSPC        
             &kp RET         &trans          &kp F19         &kp F20         &kp F21         &kp INS         &trans            &trans          &trans          &trans          &trans          &trans          &trans          &trans          
-            &tog 12         &trans          &kp F16         &kp F17         &kp F18         &kp PSCRN       &trans            &trans          &trans          &kp RGUI        &kp RCTRL       &kp RSHFT       &kp RALT        &trans          
-            &kp LSHFT       &trans          &kp F13         &kp F14         &kp F15         &kp PAUSE_BREAK                   &trans          &trans          &trans          &trans          &trans          &kp RSHFT       
+            &kp LSHFT       &trans          &kp F16         &kp F17         &kp F18         &kp PSCRN       &trans            &trans          &trans          &kp RGUI        &kp RCTRL       &kp RSHFT       &kp RALT        &kp RSHFT       
+            &tog 12         &trans          &kp F13         &kp F14         &kp F15         &kp PAUSE_BREAK                   &trans          &trans          &trans          &trans          &trans          &trans          
             &kp LCTRL       &kp LALT        &none           &none           &none                                             &trans          &none           &none           &trans          &trans          
                                                           &to 0           &none             &trans          &trans          
                                                 &kp SPACE       &trans          &trans            &trans          &trans          &trans          
@@ -327,10 +385,10 @@
         layer_13 {
             display-name = "SYM2";
             bindings = <
-            &out OUT_TOG    &bt BT_SEL 0    &bt BT_SEL 1    &bt BT_SEL 2    &bt BT_SEL 3    &bt BT_SEL 4    &bt BT_CLR        &bt BT_CLR      &bt BT_SEL 0    &bt BT_SEL 1    &bt BT_SEL 2    &bt BT_SEL 3    &bt BT_SEL 4    &kp BSPC        
+            &out OUT_TOG    &bt BT_SEL 0    &bt BT_SEL 1    &bt BT_SEL 2    &bt BT_SEL 3    &bt BT_SEL 4    &bt_clr_hold BT_CLR 0 &bt_clr_hold BT_CLR 0 &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4 &kp BSPC        
             &trans          &kp TILDE       &kp LBRC        &kp RBRC        &kp DQT         &kp PLUS        &kp PG_UP         &trans          &trans          &trans          &trans          &trans          &trans          &trans          
-            &trans          &kp LEFT        &kp LT          &kp GT          &kp AMPS        &kp COLON       &kp PG_DN         &trans          &trans          &kp RGUI        &kp RCTRL       &kp RSHFT       &kp RALT        &trans          
-            &trans          &kp QMARK       &kp CARET       &kp PRCNT       &kp PIPE        &kp ASTRK                         &trans          &tog 5          &tog 7          &tog 6          &trans          &kp RSHFT       
+            &trans          &kp LEFT        &kp LT          &kp GT          &kp AMPS        &kp COLON       &kp PG_DN         &trans          &trans          &kp RGUI        &kp RCTRL       &kp RSHFT       &kp RALT        &kp RSHFT       
+            &trans          &kp QMARK       &kp CARET       &kp PRCNT       &kp PIPE        &kp ASTRK                         &trans          &tog 5          &tog 7          &tog 6          &trans          &trans          
             &trans          &trans          &trans          &trans          &trans                                            &trans          &trans          &trans          &trans          &trans          
                                                           &to 0           &kp UP            &trans          &trans          
                                                 &trans          &trans          &kp DOWN          &trans          &trans          &none           

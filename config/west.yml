@@ -6,6 +6,8 @@ manifest:
       url-base: https://github.com/zmkfirmware
     - name: janpfischer
       url-base: https://github.com/janpfischer
+    - name: markfeinstein
+      url-base: https://github.com/markfeinstein
   projects:
     - name: zmk
       remote: zmkfirmware
@@ -13,5 +15,9 @@ manifest:
     - name: zmk-dongle-screen
       remote: janpfischer
       revision: main
+    - name: zmk-behavior-dynamic-macro
+      remote: markfeinstein
+      revision: v0.1.0
+      path: modules/zmk/zmk-behavior-dynamic-macro
   self:
     path: config
