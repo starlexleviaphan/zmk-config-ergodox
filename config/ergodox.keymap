@@ -119,18 +119,11 @@
         compatible = "zmk,combos";
 
         // LShift + RShift: toggle WORK (0) <-> TYPE (3)
-        combo_work_to_type {
-            timeout-ms = <50>;
+        combo_toggle_type {
+            timeout-ms = <150>;
             key-positions = <28 41>;
-            layers = <0>;
-            bindings = <&to 3>;
-        };
-
-        combo_type_to_work {
-            timeout-ms = <50>;
-            key-positions = <28 41>;
-            layers = <3>;
-            bindings = <&to 0>;
+            layers = <0 3>;
+            bindings = <&tog 3>;
         };
 
         // Minimal Cyrillic combos (3 total)
