@@ -195,15 +195,24 @@ static int position_state_changed_listener(const zmk_event_t *eh) {
         return 0;
     }
 
+    bool changed = false;
     if (is_right_key(ev->position)) {
-        paw_r_down = true;
+        if (!paw_r_down) {
+            paw_r_down = true;
+            changed = true;
+        }
         k_work_reschedule_for_queue(zmk_display_work_q(), &lift_paw_r_work, K_MSEC(150));
     } else {
-        paw_l_down = true;
+        if (!paw_l_down) {
+            paw_l_down = true;
+            changed = true;
+        }
         k_work_reschedule_for_queue(zmk_display_work_q(), &lift_paw_l_work, K_MSEC(150));
     }
 
-    k_work_submit_to_queue(zmk_display_work_q(), &update_paws_work);
+    if (changed) {
+        k_work_submit_to_queue(zmk_display_work_q(), &update_paws_work);
+    }
     return 0;
 }
 

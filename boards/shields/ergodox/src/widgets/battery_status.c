@@ -85,6 +85,21 @@ static inline bool is_right_key(uint32_t pos) {
 static struct k_work_delayable poll_battery_work;
 
 static void update_display(void);
+static void save_roles_to_settings(void);
+
+static void battery_display_work_handler(struct k_work *work) {
+    ARG_UNUSED(work);
+    update_display();
+}
+
+static K_WORK_DEFINE(battery_display_work, battery_display_work_handler);
+
+static void save_roles_work_handler(struct k_work *work) {
+    ARG_UNUSED(work);
+    save_roles_to_settings();
+}
+
+static K_WORK_DELAYABLE_DEFINE(save_roles_work, save_roles_work_handler);
 
 /* --- Persistent Settings for Peripheral Roles --- */
 #if IS_ENABLED(CONFIG_SETTINGS)
@@ -116,7 +131,9 @@ static int role_settings_set(const char *name, size_t len, settings_read_cb read
                 }
                 LOG_INF("Loaded peripheral roles from settings: [%d, %d]",
                         source_roles[0], source_roles[1]);
-                update_display();
+                if (battery_objects[0].symbol) {
+                    k_work_submit_to_queue(zmk_display_work_q(), &battery_display_work);
+                }
                 return 0;
             } else {
                 LOG_WRN("Discarded invalid peripheral roles from settings");
@@ -287,8 +304,10 @@ static void handle_key_press(uint8_t source, uint32_t position) {
     source_roles[other] = other_role;
     source_to_col[other] = (other_role == ROLE_RIGHT) ? COL_RIGHT : COL_LEFT;
 
-    update_display();
-    save_roles_to_settings();
+    if (battery_objects[0].symbol) {
+        k_work_submit_to_queue(zmk_display_work_q(), &battery_display_work);
+    }
+    k_work_reschedule(&save_roles_work, K_SECONDS(2));
 }
 
 static void set_battery_symbol(lv_obj_t *widget, struct battery_state state) {

@@ -112,6 +112,18 @@ jobs:
         working-directory: ${{ env.base_dir }}
         run: west update --fetch-opt=--filter=tree:0
 
+      - name: Apply ZMK stability patches
+        working-directory: ${{ env.base_dir }}
+        run: |
+          git -C zmk checkout -- .
+          if [ -d "${GITHUB_WORKSPACE}/patches" ]; then
+            for p in "${GITHUB_WORKSPACE}"/patches/*.patch; do
+              [ -e "$p" ] || continue
+              echo "Applying patch: $(basename "$p")"
+              git -C zmk apply "$p"
+            done
+          fi
+
       - name: Check ZMK revision
         working-directory: ${{ env.base_dir }}
         run: |
